@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-font="grande">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — Caça ao Tédio + Rotina Mágica</title>
+<style>
+*{box-sizing:border-box}
+:root{--fs:18px;--ink:#17233b;--muted:#526078;--line:#e3e8f2;--card:#fff;--shadow:0 10px 30px rgba(23,35,59,.10);--radius:22px}
+html[data-font="normal"]{--fs:16px}html[data-font="grande"]{--fs:18px}html[data-font="muito"]{--fs:21px}
+body{margin:0;font-family:Verdana,Geneva,system-ui,sans-serif;font-size:var(--fs);line-height:1.55;color:var(--ink);background:#f4f7ff;overflow-x:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 56px}
+.proto{background:#17233b;color:#fff;text-align:center;padding:9px 14px;font-size:.82em;font-weight:700;letter-spacing:.02em}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topin{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.switch{display:flex;background:#edf1fa;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.switch button{border:0;background:transparent;padding:10px 16px;border-radius:999px;font-weight:800;color:var(--muted)}
+.switch button.on{background:#17233b;color:#fff}
+.fontctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fontctl span{font-weight:800;font-size:.85em}
+.fontctl button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700}
+.fontctl button.on{border-color:#17233b;background:#fff3c4}
+.hero{border-radius:30px;padding:28px 22px;margin:22px 0;color:#fff;box-shadow:var(--shadow);display:grid;gap:18px}
+@media(min-width:760px){.hero{grid-template-columns:1.35fr .65fr;align-items:center;padding:40px}}
+.hero h1{font-size:2.15em;line-height:1.08;margin:.1em 0}
+.hero p{font-size:1.08em;margin:.4em 0}
+.caca-hero{background:linear-gradient(135deg,#155eef,#7c3aed 55%,#f97316)}
+.rotina-hero{background:linear-gradient(135deg,#3b1470,#0f766e 60%,#b45309)}
+.slogan{font-weight:900;background:rgba(255,255,255,.18);display:inline-block;padding:7px 14px;border-radius:999px}
+.mascot{background:rgba(255,255,255,.94);border-radius:26px;padding:14px;text-align:center;color:var(--ink)}
+.mascot svg{width:min(210px,70vw);height:auto}
+.mascot b{display:block}
+.btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{border:0;border-radius:999px;padding:14px 22px;font-weight:900;background:#ffcf3f;color:#17233b;box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.btn.alt{background:#fff;color:#17233b}
+.btn.primary{background:#155eef;color:#fff}
+.btn.purple{background:#6d28d9;color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.small{padding:10px 16px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:thin}
+.nav button{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-weight:800;color:var(--muted)}
+.nav button.on{background:#17233b;color:#fff;border-color:#17233b}
+.view{display:none}.view.on{display:block}
+h2{font-size:1.55em;margin:26px 0 8px}h3{margin:.2em 0 .4em}
+.lead{color:var(--muted);max-width:46em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);min-width:0}
+.card .icon{font-size:2.2em;line-height:1}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.pill{background:#eef3ff;border-radius:999px;padding:4px 11px;font-size:.82em;font-weight:700}
+.pill.warn{background:#fff3c4}.pill.good{background:#dcfce7}
+.catgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+.cat{border:0;border-radius:20px;padding:20px 14px;font-weight:900;color:#fff;text-align:left;min-height:104px}
+.cat span{display:block;font-size:1.9em}
+form.card{display:grid;gap:16px}
+label{font-weight:800;display:grid;gap:7px}
+select,input[type=text],input[type=number],input[type=password]{width:100%;padding:13px 14px;border:2px solid #cbd5e1;border-radius:14px;background:#fff;color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:9px}
+.checks label{display:flex;align-items:center;gap:8px;background:#f1f5ff;border-radius:999px;padding:9px 14px;font-weight:700}
+.checks input{width:1.25em;height:1.25em}
+.note{background:#fff8db;border:2px dashed #eab308;border-radius:18px;padding:16px 18px}
+.ok{background:#e9fbeF;border:2px solid #86efac;border-radius:18px;padding:16px 18px}
+.empty{background:#fff;border:2px dashed #cbd5e1;border-radius:20px;padding:26px;text-align:center;color:var(--muted)}
+.price{font-size:1.9em;font-weight:900}
+.price small{font-size:.48em;color:var(--muted)}
+ul.tight{padding-left:1.25em;margin:.5em 0}
+ol.steps{padding-left:1.35em}ol.steps li{margin:.55em 0}
+.stars{font-size:1.5em;font-weight:900}
+.progress{height:18px;background:#e8edf7;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#facc15);border-radius:999px;transition:width .4s}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 4px;text-align:center;min-width:0}
+.day b{display:block;font-size:.85em}.day .dot{font-size:1.25em}
+.toast{position:fixed;left:16px;right:16px;bottom:18px;z-index:50;background:#17233b;color:#fff;border-radius:18px;padding:16px 20px;font-weight:700;box-shadow:var(--shadow);display:none;max-width:640px;margin:0 auto}
+.toast.on{display:block}
+dialog{border:0;border-radius:24px;padding:26px;max-width:min(520px,92vw);font-size:var(--fs);line-height:1.55;color:var(--ink)}
+dialog::backdrop{background:rgba(15,23,42,.55)}
+footer{color:var(--muted);text-align:center;padding:28px 16px;font-size:.9em}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="proto">MVP público de validação — sem contas, sem base de dados, sem pagamentos. Os dados ficam só nesta sessão.</div>
+<header class="top"><div class="topin">
+  <nav class="switch" aria-label="Escolher produto">
+    <button id="sw-caca" class="on" onclick="showProduct('caca')">🦊 Caça ao Tédio</button>
+    <button id="sw-rotina" onclick="showProduct('rotina')">🦉 Rotina Mágica</button>
+  </nav>
+  <div class="fontctl" aria-label="Tamanho da letra"><span>Letra:</span>
+    <button data-fontbtn="normal" onclick="setFont('normal')">Normal</button>
+    <button data-fontbtn="grande" class="on" onclick="setFont('grande')">Grande</button>
+    <button data-fontbtn="muito" onclick="setFont('muito')">Muito grande</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<!-- ============ CAÇA AO TÉDIO ============ -->
+<section id="app-caca">
+  <div class="hero caca-hero">
+    <div>
+      <span class="slogan">O tédio acabou. A aventura começou!</span>
+      <h1>Caça ao Tédio</h1>
+      <p>Bem-vindo, explorador! Atividades criativas, educativas e divertidas — de preferência longe do ecrã, com materiais simples de casa.</p>
+      <div class="btnrow">
+        <button class="btn" onclick="go('caca','gerador')">🧭 Encontrar uma aventura</button>
+        <button class="btn alt" onclick="go('caca','explorar')">🗺️ Explorar atividades</button>
+      </div>
+    </div>
+    <div class="mascot" aria-label="Tico, a raposa exploradora">
+      <svg viewBox="0 0 200 190" role="img" aria-label="Tico, raposa exploradora com lupa e mochila">
+        <rect x="118" y="88" width="46" height="58" rx="14" fill="#16a34a"/><rect x="128" y="78" width="26" height="20" rx="8" fill="#facc15"/>
+        <path d="M45 62 L62 14 L88 48 Z" fill="#ea580c"/><path d="M125 48 L152 14 L162 64 Z" fill="#ea580c"/>
+        <path d="M52 58 L63 30 L80 50 Z" fill="#7c2d12"/><path d="M132 50 L149 30 L156 58 Z" fill="#7c2d12"/>
+        <ellipse cx="103" cy="86" rx="58" ry="50" fill="#f97316"/>
+        <path d="M58 96 Q103 152 148 96 Q128 132 103 132 Q78 132 58 96Z" fill="#fff7ed"/>
+        <circle cx="82" cy="82" r="7" fill="#17233b"/><circle cx="124" cy="82" r="7" fill="#17233b"/>
+        <ellipse cx="103" cy="108" rx="10" ry="7" fill="#17233b"/><path d="M92 122 Q103 130 114 122" stroke="#17233b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="152" cy="128" r="25" fill="rgba(191,219,254,.55)" stroke="#155eef" stroke-width="8"/>
+        <line x1="168" y1="147" x2="188" y2="172" stroke="#92400e" stroke-width="11" stroke-linecap="round"/>
+        <path d="M48 138 Q20 160 34 180 Q66 176 72 148Z" fill="#ea580c"/><path d="M34 180 Q48 168 58 156 Q44 154 34 180Z" fill="#fff7ed"/>
+      </svg>
+      <b>Tico, a raposa exploradora</b><span>“Traz a lupa. Eu trato do mapa!”</span>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Caça ao Tédio">
+    <button data-nav="caca-inicio" class="on" onclick="go('caca','inicio')">Início</button>
+    <button data-nav="caca-gerador" onclick="go('caca','gerador')">Gerador</button>
+    <button data-nav="caca-explorar" onclick="go('caca','explorar')">Explorar</button>
+    <button data-nav="caca-favoritos" onclick="go('caca','favoritos')">Favoritos</button>
+    <button data-nav="caca-desafio" onclick="go('caca','desafio')">Desafio do dia</button>
+    <button data-nav="caca-pais" onclick="go('caca','pais')">Área dos pais</button>
+    <button data-nav="caca-precos" onclick="go('caca','precos')">Preços</button>
+  </nav>
+
+  <div class="view on" id="caca-inicio">
+    <h2>⭐ Atividades populares</h2><div class="grid" id="popular"></div>
+    <h2>🆕 Novas aventuras</h2><div class="grid" id="novas"></div>
+    <h2>🧭 Categorias</h2><div class="catgrid" id="cats-home"></div>
+    <div class="note" style="margin-top:22px"><strong>Área dos pais:</strong> perfis, favoritos, histórico e subscrição ficam atrás do acesso dos responsáveis.
+      <div class="btnrow"><button class="btn primary small" onclick="go('caca','pais')">Entrar na área dos pais (demonstração)</button></div></div>
+  </div>
+
+  <div class="view" id="caca-gerador">
+    <h2>🧭 Gerador de atividades</h2>
+    <p class="lead">Escolhe idade, tempo, local, tipo e materiais. Os resultados são filtrados a sério a partir de <strong>24 atividades de amostra</strong> deste protótipo — a biblioteca final terá 100+.</p>
+    <form class="card" id="gen-form">
+      <label>Idade da criança
+        <select id="f-idade"><option value="">Qualquer idade</option><option value="4-5">4 a 5 anos</option><option value="6-7">6 a 7 anos</option><option value="8-9">8 a 9 anos</option><option value="10-12">10 a 12 anos</option></select></label>
+      <label>Tempo disponível
+        <select id="f-tempo"><option value="">Qualquer tempo</option><option>5</option><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select></label>
+      <label>Local
+        <select id="f-local"><option value="">Qualquer local</option><option>Dentro de casa</option><option>Ao ar livre</option><option>Escola</option></select></label>
+      <label>Tipo de atividade
+        <select id="f-tipo"><option value="">Todos os tipos</option></select></label>
+      <div><strong>Materiais que tens em casa</strong> <span class="lead">(sem selecionar = qualquer material)</span>
+        <div class="checks" id="f-materiais" style="margin-top:9px"></div></div>
+      <div class="btnrow" style="margin:0">
+        <button class="btn primary" type="submit">Encontrar aventuras</button>
+        <button class="btn ghost" type="button" onclick="resetGen()">Limpar filtros</button>
+      </div>
+    </form>
+    <h2 id="gen-title">Resultados</h2>
+    <div class="grid" id="gen-results"></div>
+  </div>
+
+  <div class="view" id="caca-explorar">
+    <h2>🗺️ Explorar atividades</h2>
+    <p class="lead">Amostra do protótipo: 24 atividades originais e seguras. Toca numa categoria para filtrar.</p>
+    <div class="catgrid" id="cats-explorar"></div>
+    <h2 id="explorar-title">Todas as atividades</h2>
+    <div class="grid" id="explorar-list"></div>
+  </div>
+
+  <div class="view" id="caca-detalhe"><div id="detalhe"></div></div>
+
+  <div class="view" id="caca-favoritos">
+    <h2>💛 Minhas aventuras favoritas</h2>
+    <div class="grid" id="fav-list"></div>
+  </div>
+
+  <div class="view" id="caca-desafio">
+    <h2>🌞 Desafio do dia</h2>
+    <div id="desafio-box"></div>
+  </div>
+
+  <div class="view" id="caca-pais">
+    <h2>👨‍👩‍👧 Área dos pais <span class="pill warn">demonstração</span></h2>
+    <p class="lead">Na versão real, esta área exige a conta do responsável. Aqui vês como ficaria, com dados só desta sessão.</p>
+    <div class="grid">
+      <div class="card"><h3>Perfil da criança</h3>
+        <label>Apelido (exemplo)<input type="text" id="perfil-nome" value="Explorador"></label>
+        <label style="margin-top:12px">Faixa etária
+          <select id="perfil-idade"><option>4 a 5 anos</option><option selected>6 a 7 anos</option><option>8 a 9 anos</option><option>10 a 12 anos</option></select></label>
+        <div class="btnrow"><button class="btn primary small" onclick="saveProfile()">Guardar perfil</button></div>
+        <p id="perfil-msg" class="lead"></p></div>
+      <div class="card"><h3>Resumo</h3><div id="pais-resumo"></div>
+        <h3 style="margin-top:18px">Histórico</h3><div id="pais-historico"></div></div>
+      <div class="card"><h3>Preferências</h3>
+        <div class="checks" style="flex-direction:column;align-items:flex-start">
+          <label><input type="checkbox" checked onchange="toast('Preferência guardada nesta sessão.')"> Preferir atividades sem ecrãs</label>
+          <label><input type="checkbox" checked onchange="toast('Preferência guardada nesta sessão.')"> Avisar quando é precisa supervisão adulta</label>
+          <label><input type="checkbox" onchange="toast('Preferência guardada nesta sessão.')"> Receber o desafio do dia (notificação na versão real)</label>
+        </div>
+        <div class="btnrow"><button class="btn ghost small" onclick="go('caca','precos')">Gerir subscrição</button></div></div>
+    </div>
+  </div>
+
+  <div class="view" id="caca-precos"><div class="pricing"></div></div>
+</section>
+
+<!-- ============ ROTINA MÁGICA ============ -->
+<section id="app-rotina" class="hidden">
+  <div class="hero rotina-hero">
+    <div>
+      <span class="slogan">Pequenos hábitos. Grandes conquistas!</span>
+      <h1>Rotina Mágica</h1>
+      <p id="ola">Olá, Sofia! Hoje tens novas missões à tua espera!</p>
+      <p class="stars">⭐ <span id="stars-balance">0</span> estrelas &nbsp;·&nbsp; <span id="level-label">Nível 1 — Pequeno Explorador</span></p>
+      <div class="progress" aria-label="Progresso de nível"><i id="level-bar" style="width:0%"></i></div>
+      <p id="level-next"></p>
+      <div class="btnrow">
+        <button class="btn" onclick="go('rotina','missoes')">✨ Ver as minhas missões</button>
+        <button class="btn alt" onclick="go('rotina','recompensas')">🎁 Recompensas</button>
+      </div>
+    </div>
+    <div class="mascot" aria-label="Luma, a coruja-guia">
+      <svg viewBox="0 0 200 190" role="img" aria-label="Luma, coruja-guia com uma estrela">
+        <path d="M55 42 Q40 12 68 22 Q60 34 66 46Z" fill="#4c1d95"/><path d="M145 42 Q160 12 132 22 Q140 34 134 46Z" fill="#4c1d95"/>
+        <ellipse cx="100" cy="102" rx="58" ry="66" fill="#6d28d9"/>
+        <ellipse cx="100" cy="122" rx="36" ry="40" fill="#fef3c7"/>
+        <circle cx="80" cy="82" r="17" fill="#fff"/><circle cx="120" cy="82" r="17" fill="#fff"/>
+        <circle cx="80" cy="84" r="8" fill="#17233b"/><circle cx="120" cy="84" r="8" fill="#17233b"/>
+        <circle cx="83" cy="81" r="3" fill="#fff"/><circle cx="123" cy="81" r="3" fill="#fff"/>
+        <path d="M92 100 L108 100 L100 112Z" fill="#f59e0b"/>
+        <path d="M46 104 Q22 126 40 150 Q58 138 56 112Z" fill="#4c1d95"/><path d="M154 104 Q178 126 160 150 Q142 138 144 112Z" fill="#4c1d95"/>
+        <path d="M100 8 L106 24 L123 24 L110 34 L115 50 L100 40 L85 50 L90 34 L77 24 L94 24Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <path d="M82 170 h14 M106 170 h14" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <b>Luma, a coruja-guia</b><span id="luma-msg">“Um passo de cada vez — e cada passo conta.”</span>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Rotina Mágica">
+    <button data-nav="rotina-inicio" class="on" onclick="go('rotina','inicio')">Início</button>
+    <button data-nav="rotina-missoes" onclick="go('rotina','missoes')">Missões</button>
+    <button data-nav="rotina-recompensas" onclick="go('rotina','recompensas')">Recompensas</button>
+    <button data-nav="rotina-conquistas" onclick="go('rotina','conquistas')">Conquistas</button>
+    <button data-nav="rotina-calendario" onclick="go('rotina','calendario')">Calendário</button>
+    <button data-nav="rotina-pais" onclick="go('rotina','pais')">Área dos pais 🔒</button>
+    <button data-nav="rotina-precos" onclick="go('rotina','precos')">Preços</button>
+  </nav>
+
+  <div class="view on" id="rotina-inicio">
+    <div class="grid">
+      <div class="card"><div class="icon" id="avatar">🦊</div><h3 id="child-name">Sofia</h3>
+        <p class="lead">Avatar e apelido escolhidos pelos pais. Sem email, sem perfil público, sem contacto com desconhecidos.</p></div>
+      <div class="card"><h3>🎯 Missões de hoje</h3><div id="home-missions"></div>
+        <div class="btnrow"><button class="btn purple small" onclick="go('rotina','missoes')">Todas as missões</button></div></div>
+      <div class="card"><h3>🏆 Já conquistei</h3><div id="home-done"></div>
+        <h3 style="margin-top:16px">🎁 Recompensas ao meu alcance</h3><div id="home-rewards"></div></div>
+    </div>
+  </div>
+
+  <div class="view" id="rotina-missoes">
+    <h2>✨ As minhas missões</h2>
+    <p class="lead">Concluir uma missão soma estrelas uma vez. As estrelas nunca são retiradas como castigo.</p>
+    <div id="mission-groups"></div>
+  </div>
+
+  <div class="view" id="rotina-recompensas">
+    <h2>🎁 Recompensas</h2>
+    <p class="lead">Tens <strong><span class="stars-balance-copy">0</span> ⭐</strong>. Ao pedir, um responsável aprova ou recusa na área dos pais — as estrelas só são gastas depois da aprovação. Sem dinheiro nem prémios monetários.</p>
+    <div class="grid" id="reward-list"></div>
+    <h2>📨 Os meus pedidos</h2><div id="my-requests"></div>
+  </div>
+
+  <div class="view" id="rotina-conquistas">
+    <h2>🏅 Níveis e conquistas</h2>
+    <p class="lead">Sem rankings públicos, sem competição entre crianças e sem penalizações por falhar dias.</p>
+    <div class="grid" id="levels"></div>
+  </div>
+
+  <div class="view" id="rotina-calendario">
+    <h2>📅 A minha semana</h2>
+    <div class="week" id="week"></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h3>Resumo da semana</h3><div id="week-summary"></div></div>
+      <div class="card"><h3>Categorias mais trabalhadas</h3><div id="week-cats"></div></div>
+    </div>
+  </div>
+
+  <div class="view" id="rotina-pais">
+    <h2>🔒 Área dos pais</h2>
+    <div id="pin-gate" class="card" style="max-width:520px">
+      <h3>Bloqueio parental</h3>
+      <p class="lead">PIN demonstrativo deste MVP: <strong>1234</strong>. Numa versão futura com contas, o PIN será definido pelo responsável.</p>
+      <form onsubmit="return unlock(event)">
+        <label>PIN dos pais<input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
+        <div class="btnrow"><button class="btn purple" type="submit">Entrar</button></div>
+        <p id="pin-msg" class="lead"></p>
+      </form>
+    </div>
+    <div id="parent-panel" class="hidden">
+      <div class="ok"><strong>Área dos pais desbloqueada (demonstração).</strong> Tudo o que criares aqui fica só nesta sessão.
+        <div class="btnrow"><button class="btn ghost small" onclick="lock()">Bloquear outra vez</button></div></div>
+
+      <h2>📨 Pedidos de recompensa</h2><div id="parent-requests"></div>
+
+      <div class="grid" style="margin-top:22px">
+        <form class="card" onsubmit="return addMission(event)"><h3>➕ Nova missão</h3>
+          <label>Nome<input type="text" id="m-name" required placeholder="Ex.: Regar as plantas"></label>
+          <label>Categoria<select id="m-cat"><option>Higiene</option><option>Organização</option><option>Aprendizagem</option><option>Responsabilidade</option><option>Bem-estar</option></select></label>
+          <label>Frequência<select id="m-freq"><option>Diária</option><option>Semanal</option><option>Pontual</option></select></label>
+          <label>Estrelas<input type="number" id="m-stars" min="1" max="50" value="3" required></label>
+          <button class="btn purple" type="submit">Criar missão</button></form>
+
+        <form class="card" onsubmit="return addReward(event)"><h3>🎁 Nova recompensa</h3>
+          <label>Nome<input type="text" id="r-name" required placeholder="Ex.: Escolher a música do jantar"></label>
+          <label>Custo em estrelas<input type="number" id="r-cost" min="1" max="500" value="25" required></label>
+          <button class="btn purple" type="submit">Criar recompensa</button></form>
+
+        <div class="card"><h3>👧 Perfis infantis (exemplo)</h3><div id="profiles"></div>
+          <form onsubmit="return addProfile(event)" style="margin-top:12px;display:grid;gap:10px">
+            <label>Apelido do novo perfil<input type="text" id="p-name" required placeholder="Ex.: Tomás"></label>
+            <button class="btn ghost" type="submit">Adicionar perfil</button></form>
+          <p class="lead">Só apelido e avatar. Sem email, telefone, localização ou fotografias.</p></div>
+
+        <div class="card"><h3>📈 Evolução</h3><div id="parent-evolution"></div>
+          <div class="btnrow"><button class="btn ghost small" onclick="go('rotina','precos')">Gerir subscrição</button>
+          <button class="btn ghost small" onclick="toast('Na versão real: apagar conta e dados associados, com confirmação do responsável.')">Apagar conta e dados</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="rotina-precos"><div class="pricing"></div></div>
+</section>
+</main>
+
+<footer>Caça ao Tédio + Rotina Mágica · MVP público de validação · Sem contas nem base de dados nesta versão.</footer>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="info-dialog"><div id="dialog-body"></div>
+  <div class="btnrow"><button class="btn primary" onclick="document.getElementById('info-dialog').close()">Entendi</button></div></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),4200);}
+function info(title,body){$("#dialog-body").innerHTML="<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p>";$("#info-dialog").showModal();}
+function setFont(f){document.documentElement.dataset.font=f;$$("[data-fontbtn]").forEach(b=>b.classList.toggle("on",b.dataset.fontbtn===f));toast("Tamanho da letra: "+({normal:"Normal",grande:"Grande",muito:"Muito grande"}[f])+".");}
+function showProduct(p){
+  $("#app-caca").classList.toggle("hidden",p!=="caca");
+  $("#app-rotina").classList.toggle("hidden",p!=="rotina");
+  $("#sw-caca").classList.toggle("on",p==="caca");
+  $("#sw-rotina").classList.toggle("on",p==="rotina");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function go(product,view){
+  showProduct(product);
+  $$("#app-"+product+" .view").forEach(v=>v.classList.toggle("on",v.id===product+"-"+view));
+  $$("[data-nav^='"+product+"-']").forEach(b=>b.classList.toggle("on",b.dataset.nav===product+"-"+view));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- Caça ao Tédio: amostra de 24 atividades ---------- */
+const CATS=[
+ ["Aventura em casa","🏠","#155eef"],["Pequenos cientistas","🔬","#0f766e"],["Artistas criativos","🎨","#db2777"],
+ ["Exploradores da natureza","🌿","#16a34a"],["Desafios em família","👨‍👩‍👧","#ea580c"],["Jogos sem ecrãs","🎲","#7c3aed"]];
+const TYPES=["Criatividade","Desenho","Pintura","Experiências científicas","Movimento","Jogos","Matemática","Leitura","Natureza","Construção","Desafios familiares","Aprendizagem"];
+const MATERIALS=["Papel","Lápis","Cores","Cartão","Garrafas","Caixas","Materiais recicláveis","Brinquedos","Sem materiais"];
+function A(id,name,icon,cat,type,min,max,time,place,mats,diff,obj,steps,benefit,safety,flags){
+ return{id,name,icon,cat,type,min,max,time,place,mats,diff,obj,steps,benefit,safety,pop:!!(flags&&flags.includes("p")),isNew:!!(flags&&flags.includes("n"))};}
+const ACT=[
+A(1,"O Detetive das Cores","🕵️","Aventura em casa","Jogos",4,8,10,"Dentro de casa",["Papel","Cores"],"Fácil","Encontrar objetos de diferentes cores dentro de casa.",["Escolhe uma cor.","Procura cinco objetos dessa cor.","Desenha os objetos que encontraste.","Repete com outra cor e mostra à família."],"Atenção, observação e vocabulário das cores.","Sem riscos. Não subir a móveis para alcançar objetos.","p"),
+A(2,"Torre de Recicláveis","♻️","Aventura em casa","Construção",5,12,20,"Dentro de casa",["Caixas","Garrafas","Materiais recicláveis"],"Média","Construir a torre mais alta e estável só com recicláveis.",["Junta caixas, garrafas vazias e rolos de cartão.","Desenha o plano da torre.","Empilha com calma, base larga primeiro.","Mede a altura e tenta bater o recorde."],"Equilíbrio, planeamento e reutilização de materiais.","Usar apenas embalagens limpas e leves. Supervisão adulta se a torre ficar alta.","pn"),
+A(3,"Sombras na Parede","🔦","Aventura em casa","Criatividade",4,9,10,"Dentro de casa",["Sem materiais"],"Fácil","Criar personagens com as sombras das mãos.",["Escurece um pouco a divisão com um adulto.","Aponta uma lanterna para a parede.","Faz animais com as mãos e inventa uma história.","Troca de papéis e continua a história."],"Imaginação, linguagem e motricidade fina.","Um adulto trata da lanterna e da luz da divisão.",""),
+A(4,"Mapa do Tesouro de Casa","🗺️","Aventura em casa","Desenho",6,12,30,"Dentro de casa",["Papel","Lápis","Cores"],"Média","Desenhar o mapa de casa e esconder um tesouro.",["Desenha as divisões como se visses de cima.","Marca o local do tesouro com um X.","Esconde um brinquedo e entrega o mapa.","Guia com pistas: quente, morno, frio."],"Orientação espacial e leitura de mapas.","Esconder o tesouro em sítios acessíveis e seguros.","p"),
+A(5,"Flutua ou Afunda?","💧","Pequenos cientistas","Experiências científicas",5,10,15,"Dentro de casa",["Brinquedos"],"Fácil","Prever e testar que objetos flutuam na água.",["Enche uma bacia com água, com um adulto.","Antes de testar, diz a tua previsão.","Testa um objeto de cada vez.","Regista os resultados numa tabela."],"Método científico: prever, testar e concluir.","Supervisão adulta. Secar bem o chão para não escorregar.","pn"),
+A(6,"Arco-Íris no Copo","🌈","Pequenos cientistas","Experiências científicas",7,12,20,"Dentro de casa",["Garrafas"],"Média","Observar como as cores se misturam na água.",["Um adulto prepara copos com água e corante alimentar.","Passa água colorida com uma colher, devagar.","Observa as camadas e as misturas.","Desenha o que aconteceu."],"Observação, causa e efeito e paciência.","Supervisão adulta. Só corante alimentar; nada para beber no fim.",""),
+A(7,"Sombras do Sol","☀️","Pequenos cientistas","Natureza",6,12,30,"Ao ar livre",["Papel","Lápis"],"Média","Descobrir como a sombra muda ao longo do dia.",["Coloca um objeto ao sol e marca a sombra.","Volta passado algum tempo e marca outra vez.","Compara o tamanho e a direção.","Explica o que mudou e porquê."],"Noção de tempo e movimento aparente do Sol.","Supervisão adulta ao ar livre. Evitar olhar diretamente para o Sol.","n"),
+A(8,"Pintura com Esponja","🧽","Artistas criativos","Pintura",4,8,20,"Dentro de casa",["Papel","Cores"],"Fácil","Criar texturas e padrões com esponjas.",["Molha a esponja em tinta lavável.","Carimba formas no papel.","Mistura duas cores e observa a nova cor.","Dá um título à tua obra."],"Expressão artística e descoberta das cores.","Tintas laváveis e próprias para crianças. Proteger a mesa.",""),
+A(9,"Retrato Maluco","🤪","Artistas criativos","Desenho",5,12,15,"Qualquer local",["Papel","Lápis","Cores"],"Fácil","Desenhar um retrato trocando características.",["Cada pessoa desenha a cabeça.","Dobra o papel e passa ao seguinte.","O seguinte desenha o corpo sem ver a cabeça.","Desdobra e apresenta a personagem."],"Criatividade e sentido de humor em família.","Sem riscos.","p"),
+A(10,"Colagem da Natureza","🍂","Artistas criativos","Criatividade",4,10,30,"Ao ar livre",["Papel","Materiais recicláveis"],"Fácil","Fazer uma obra com folhas e elementos naturais caídos.",["Recolhe folhas e paus já caídos no chão.","Escolhe as formas mais interessantes.","Cola ou organiza a composição no papel.","Fotografa ou mostra à família."],"Contacto com a natureza e composição visual.","Supervisão adulta. Não arrancar plantas nem tocar em lixo.",""),
+A(11,"Caça aos Sons","👂","Exploradores da natureza","Natureza",4,10,10,"Ao ar livre",["Papel","Lápis"],"Fácil","Ouvir e registar os sons à tua volta.",["Fica em silêncio durante um minuto.","Conta quantos sons diferentes ouviste.","Desenha ou escreve cada som.","Compara com quem estava contigo."],"Escuta ativa e atenção plena.","Supervisão adulta ao ar livre.",""),
+A(12,"Diário de uma Árvore","🌳","Exploradores da natureza","Aprendizagem",7,12,20,"Ao ar livre",["Papel","Lápis"],"Média","Observar uma árvore como um cientista.",["Escolhe uma árvore e desenha-a.","Regista folhas, casca e visitantes.","Mede o tronco com os braços ou uma fita.","Volta noutra estação e compara."],"Observação científica e respeito pela natureza.","Supervisão adulta. Não partir ramos.","n"),
+A(13,"Nuvens com Formas","☁️","Exploradores da natureza","Criatividade",4,9,10,"Ao ar livre",["Sem materiais"],"Fácil","Encontrar personagens escondidas nas nuvens.",["Deita-te ou senta-te num sítio confortável.","Escolhe uma nuvem e diz o que parece.","Inventa uma história curta com ela.","Vê como a forma muda com o vento."],"Imaginação e observação do céu.","Supervisão adulta. Não olhar diretamente para o Sol.",""),
+A(14,"Circuito de Almofadas","🤸","Jogos sem ecrãs","Movimento",4,9,15,"Dentro de casa",["Sem materiais"],"Fácil","Atravessar a sala sem tocar no chão.",["Coloca almofadas como ilhas no chão.","Atravessa saltando de ilha em ilha.","Aumenta a distância entre ilhas.","Cronometra e tenta melhorar."],"Equilíbrio, coordenação e energia gasta a brincar.","Afastar objetos frágeis. Saltos baixos e controlados.","p"),
+A(15,"Estátuas Musicais","🗿","Jogos sem ecrãs","Movimento",4,10,10,"Qualquer local",["Sem materiais"],"Fácil","Dançar e congelar quando a música para.",["Um adulto controla a música.","Dança livremente enquanto toca.","Quando parar, fica em estátua.","Quem se mexer escolhe a próxima pose."],"Ritmo, autocontrolo e diversão em grupo.","Espaço livre à volta de cada criança.",""),
+A(16,"Bingo dos Números","🔢","Jogos sem ecrãs","Matemática",6,10,20,"Qualquer local",["Papel","Lápis"],"Média","Completar o cartão a fazer contas.",["Desenha uma grelha de 3 por 3 com números.","Um adulto diz contas simples.","Marca o resultado se o tiveres.","Três em linha: bingo!"],"Cálculo mental e atenção.","Sem riscos.",""),
+A(17,"Loja de Brinquedos","🧸","Jogos sem ecrãs","Matemática",5,9,20,"Dentro de casa",["Brinquedos","Papel","Lápis"],"Fácil","Brincar às compras com preços inventados.",["Coloca preços nos brinquedos.","Um é o lojista, outro é o cliente.","Paga com moedas de papel desenhadas.","Troca de papéis e faz o troco."],"Dinheiro, somas e jogo de faz-de-conta.","Sem dinheiro real.","n"),
+A(18,"História aos Bocados","📖","Desafios em família","Desafios familiares",6,12,20,"Qualquer local",["Sem materiais"],"Fácil","Inventar uma história uma frase de cada vez.",["Alguém começa: Era uma vez…","Cada pessoa acrescenta uma frase.","Inclui uma palavra surpresa pelo meio.","Termina com um final feliz em conjunto."],"Linguagem, escuta e imaginação partilhada.","Sem riscos.","p"),
+A(19,"Entrevista à Família","🎤","Desafios em família","Aprendizagem",7,12,30,"Dentro de casa",["Papel","Lápis"],"Média","Descobrir histórias de quem vive contigo.",["Prepara cinco perguntas.","Entrevista um familiar como um jornalista.","Escreve as respostas mais curiosas.","Lê a entrevista em voz alta."],"Comunicação, memória familiar e escrita.","Perguntas respeitosas; ninguém é obrigado a responder.",""),
+A(20,"Ponte de Papel","🌉","Aventura em casa","Construção",8,12,30,"Dentro de casa",["Papel","Caixas"],"Difícil","Construir uma ponte de papel que aguente peso.",["Coloca duas caixas afastadas.","Dobra folhas em acordeão para a ponte.","Testa com brinquedos leves, um a um.","Reforça e testa outra vez."],"Engenharia, tentativa e erro e persistência.","Só objetos leves sobre a ponte.","n"),
+A(21,"Aviões de Papel","✈️","Aventura em casa","Construção",6,12,15,"Ao ar livre",["Papel"],"Fácil","Dobrar e testar aviões de papel.",["Dobra um avião simples.","Lança e marca onde caiu.","Muda uma dobra de cada vez.","Descobre o modelo que voa mais longe."],"Aerodinâmica básica e experimentação.","Lançar longe de pessoas e de estradas, com um adulto.",""),
+A(22,"Teatro de Meias","🧦","Desafios em família","Criatividade",4,9,25,"Dentro de casa",["Materiais recicláveis"],"Fácil","Criar fantoches e uma peça de teatro.",["Decora meias velhas com papel e cores.","Inventa nomes e vozes para as personagens.","Prepara uma história de três cenas.","Apresenta à família."],"Expressão dramática e trabalho em equipa.","Sem objetos pequenos soltos para crianças pequenas.",""),
+A(23,"Contagem Regressiva Ativa","🏃","Jogos sem ecrãs","Movimento",6,12,5,"Qualquer local",["Sem materiais"],"Fácil","Mexer o corpo a contar para trás.",["10 saltos, 9 palmas, 8 voltas lentas.","Continua a descer até ao 1.","Inventa os movimentos de cada número.","Repete mais rápido, sem perder o equilíbrio."],"Contagem, memória e atividade física.","Parar se houver tonturas. Espaço livre à volta.",""),
+A(24,"Livro de Uma Página","📚","Artistas criativos","Leitura",8,12,45,"Qualquer local",["Papel","Lápis","Cores"],"Média","Escrever e ilustrar uma história completa.",["Escolhe herói, lugar e problema.","Escreve início, meio e fim.","Ilustra a cena preferida.","Lê a história à família."],"Escrita criativa e confiança a apresentar.","Sem riscos.","n")
+];
+const state={fav:new Set(),done:new Set(),started:new Set(),history:[],challengeDone:false,current:null};
+function actCard(a){
+ const fav=state.fav.has(a.id),done=state.done.has(a.id);
+ return `<article class="card"><div class="icon">${a.icon}</div><h3>${esc(a.name)}</h3>
+ <div class="meta"><span class="pill">${a.min}–${a.max} anos</span><span class="pill">⏱ ${a.time} min</span><span class="pill">${esc(a.place)}</span><span class="pill">${esc(a.diff)}</span>${done?'<span class="pill good">✔ Concluída</span>':""}</div>
+ <p>${esc(a.obj)}</p>
+ <div class="btnrow"><button class="btn primary small" onclick="openAct(${a.id})">Ver atividade</button>
+ <button class="btn ghost small" onclick="toggleFav(${a.id})">${fav?"💛 Favorita":"🤍 Favorito"}</button></div></article>`;
+}
+function renderHome(){
+ $("#popular").innerHTML=ACT.filter(a=>a.pop).map(actCard).join("");
+ $("#novas").innerHTML=ACT.filter(a=>a.isNew).map(actCard).join("");
+ const cats=CATS.map(c=>`<button class="cat" style="background:${c[2]}" onclick="exploreCat('${c[0]}')"><span>${c[1]}</span>${c[0]}</button>`).join("");
+ $("#cats-home").innerHTML=cats;$("#cats-explorar").innerHTML=cats;
+}
+function exploreCat(cat){
+ go("caca","explorar");
+ $("#explorar-title").textContent=cat;
+ const list=ACT.filter(a=>a.cat===cat);
+ $("#explorar-list").innerHTML=list.length?list.map(actCard).join(""):'<div class="empty">Sem atividades de amostra nesta categoria.</div>';
+}
+function renderExploreAll(){$("#explorar-title").textContent="Todas as atividades";$("#explorar-list").innerHTML=ACT.map(actCard).join("");}
+function toggleFav(id){state.fav.has(id)?state.fav.delete(id):state.fav.add(id);refreshCaca();toast(state.fav.has(id)?"Guardada nos favoritos 💛":"Removida dos favoritos.");}
+function openAct(id){
+ const a=ACT.find(x=>x.id===id);state.current=id;
+ $("#detalhe").innerHTML=`<button class="btn ghost small" onclick="go('caca','explorar')">← Voltar</button>
+ <div class="card" style="margin-top:16px"><div class="icon">${a.icon}</div><h2 style="margin-top:6px">${esc(a.name)}</h2>
+ <div class="meta"><span class="pill">${a.min}–${a.max} anos</span><span class="pill">⏱ ${a.time} minutos</span><span class="pill">Dificuldade: ${esc(a.diff)}</span><span class="pill">${esc(a.place)}</span><span class="pill">${esc(a.cat)}</span></div>
+ <h3>🎯 Objetivo</h3><p>${esc(a.obj)}</p>
+ <h3>🧺 Materiais</h3><p>${a.mats.map(esc).join(" · ")}</p>
+ <h3>👣 Passo a passo</h3><ol class="steps">${a.steps.map(s=>"<li>"+esc(s)+"</li>").join("")}</ol>
+ <h3>🌱 Benefício</h3><p>${esc(a.benefit)}</p>
+ <div class="note"><strong>🛟 Segurança:</strong> ${esc(a.safety)}</div>
+ <div class="btnrow">
+   <button class="btn primary" onclick="startAct(${a.id})">${state.started.has(a.id)?"▶ A decorrer… recomeçar":"▶ Começar atividade"}</button>
+   <button class="btn ghost" onclick="toggleFav(${a.id});openAct(${a.id})">${state.fav.has(a.id)?"💛 Nos favoritos":"🤍 Guardar nos favoritos"}</button>
+   <button class="btn ghost" onclick="completeAct(${a.id})">${state.done.has(a.id)?"✔ Concluída":"✔ Concluir atividade"}</button>
+   <button class="btn ghost" onclick="anotherAct(${a.id})">🎲 Encontrar outra aventura</button>
+ </div></div>`;
+ go("caca","detalhe");
+}
+function startAct(id){state.started.add(id);toast("Aventura começada! Segue os passos e diverte-te 🎉");openAct(id);}
+function completeAct(id){
+ if(state.done.has(id)){toast("Esta atividade já estava concluída ✔");return;}
+ state.done.add(id);const a=ACT.find(x=>x.id===id);
+ state.history.unshift("✔ "+a.name+" — concluída nesta sessão");
+ refreshCaca();openAct(id);toast("Muito bem! Atividade concluída 🎉");
+}
+function anotherAct(id){
+ const pool=ACT.filter(a=>a.id!==id);
+ openAct(pool[Math.floor(Math.random()*pool.length)].id);
+}
+function renderFav(){
+ const list=ACT.filter(a=>state.fav.has(a.id));
+ $("#fav-list").innerHTML=list.length?list.map(actCard).join(""):'<div class="empty">Ainda não tens favoritos.<br><div class="btnrow" style="justify-content:center"><button class="btn primary small" onclick="go(\'caca\',\'explorar\')">Explorar atividades</button></div></div>';
+}
+function renderChallenge(){
+ const a=ACT.find(x=>x.id===2);
+ $("#desafio-box").innerHTML=`<div class="card"><div class="icon">🌞</div><h3>Desafio de hoje: ${esc(a.name)}</h3>
+ <p>Constrói uma torre utilizando apenas objetos recicláveis. ${esc(a.obj)}</p>
+ <div class="meta"><span class="pill">⏱ ${a.time} min</span><span class="pill">${a.min}–${a.max} anos</span>${state.challengeDone?'<span class="pill good">✔ Desafio concluído</span>':""}</div>
+ <div class="btnrow"><button class="btn primary small" onclick="openAct(${a.id})">Ver como se faz</button>
+ <button class="btn ghost small" onclick="completeChallenge()">${state.challengeDone?"✔ Concluído":"Marcar como concluído"}</button></div></div>`;
+}
+function completeChallenge(){
+ if(state.challengeDone){toast("Desafio de hoje já concluído 🌞");return;}
+ state.challengeDone=true;state.done.add(2);state.history.unshift("🌞 Desafio do dia concluído nesta sessão");
+ refreshCaca();toast("Desafio do dia concluído! 🌞");
+}
+function renderParents(){
+ $("#pais-resumo").innerHTML=`<p>💛 Favoritos: <strong>${state.fav.size}</strong><br>✔ Atividades concluídas: <strong>${state.done.size}</strong><br>🌞 Desafio do dia: <strong>${state.challengeDone?"concluído":"por fazer"}</strong></p>`;
+ $("#pais-historico").innerHTML=state.history.length?"<ul class='tight'>"+state.history.map(h=>"<li>"+esc(h)+"</li>").join("")+"</ul>":"<p class='lead'>Ainda sem atividades concluídas nesta sessão.</p>";
+}
+function saveProfile(){
+ const n=$("#perfil-nome").value.trim()||"Explorador";
+ $("#perfil-msg").textContent="Perfil de "+n+" ("+$("#perfil-idade").value+") guardado nesta sessão de demonstração.";
+ toast("Perfil guardado (demonstração).");
+}
+function refreshCaca(){renderHome();renderFav();renderChallenge();renderParents();}
+
+/* Gerador */
+function initGen(){
+ $("#f-tipo").innerHTML='<option value="">Todos os tipos</option>'+TYPES.map(t=>`<option>${t}</option>`).join("");
+ $("#f-materiais").innerHTML=MATERIALS.map(m=>`<label><input type="checkbox" value="${m}"> ${m}</label>`).join("");
+ runGen();
+}
+function runGen(){
+ const idade=$("#f-idade").value,tempo=$("#f-tempo").value,local=$("#f-local").value,tipo=$("#f-tipo").value;
+ const mats=$$("#f-materiais input:checked").map(i=>i.value);
+ let lo=null,hi=null;if(idade){[lo,hi]=idade.split("-").map(Number);}
+ const res=ACT.filter(a=>{
+   if(lo!==null&&!(a.min<=hi&&a.max>=lo))return false;
+   if(tempo&&a.time>Number(tempo))return false;
+   if(local&&a.place!==local&&a.place!=="Qualquer local")return false;
+   if(tipo&&a.type!==tipo)return false;
+   if(mats.length&&!a.mats.every(m=>mats.includes(m)))return false;
+   return true;
+ });
+ $("#gen-title").textContent="Resultados ("+res.length+" de 24 da amostra)";
+ $("#gen-results").innerHTML=res.length?res.map(actCard).join(""):'<div class="empty">Nenhuma atividade da amostra combina com todos os filtros.<br>Experimenta mais tempo ou mais materiais.<div class="btnrow" style="justify-content:center"><button class="btn primary small" onclick="resetGen()">Limpar filtros</button></div></div>';
+}
+function resetGen(){$("#gen-form").reset();runGen();}
+$("#gen-form").addEventListener("submit",e=>{e.preventDefault();runGen();});
+
+/* Preços (proposta experimental, sem pagamento) */
+function pricingHTML(){
+ const plan=(name,price,per,feats,btn)=>`<div class="card"><h3>${name}</h3><p class="price">${price} <small>${per}</small></p><ul class="tight">${feats.map(f=>"<li>"+f+"</li>").join("")}</ul><div class="btnrow"><button class="btn primary small" onclick="subscribeInfo('${name}')">${btn}</button></div></div>`;
+ return `<h2>💳 Planos e preços</h2>
+ <p class="lead">Preços experimentais, para testar comercialmente. <strong>Neste protótipo não há pagamentos:</strong> a subscrição só será ativada após aprovação e configuração pelo proprietário.</p>
+ <div class="grid">
+ ${plan("Caça ao Tédio Premium","3,99 €","/mês ou 29,90 €/ano",["Biblioteca completa (100+ atividades)","Todas as categorias e filtros","Favoritos ilimitados","Desafio diário e novas atividades"],"Quero o Caça ao Tédio")}
+ ${plan("Rotina Mágica Premium","4,99 €","/mês ou 39,90 €/ano",["Vários perfis infantis","Missões e recompensas ilimitadas","Histórico e calendário completos","Conquistas adicionais"],"Quero a Rotina Mágica")}
+ ${plan("Pacote Família ⭐","6,99 €","/mês ou 59,90 €/ano",["Os dois produtos completos","Uma só conta para a família","Perfis partilhados entre as apps","Melhor valor para a família"],"Quero o Pacote Família")}
+ </div>
+ <div class="note" style="margin-top:18px"><strong>Versões gratuitas previstas:</strong> Caça ao Tédio com atividades e filtros limitados; Rotina Mágica com 1 perfil e missões limitadas. Na versão real: checkout, gestão e cancelamento da subscrição validados no servidor — nunca só no navegador.</div>`;
+}
+function subscribeInfo(name){
+ info(name,"Pagamentos ainda não estão ativos. Este botão é demonstrativo: a subscrição real só será ligada após aprovação do proprietário e configuração completa (checkout, cancelamento e validação no servidor). Nada foi cobrado.");
+}
+$$(".pricing").forEach(el=>el.innerHTML=pricingHTML());
+
+/* ---------- Rotina Mágica ---------- */
+const LEVELS=[[0,"Pequeno Explorador","🌱"],[15,"Aprendiz","🧭"],[35,"Super Responsável","🦸"],[60,"Mestre dos Hábitos","🏆"],[90,"Estrela Brilhante","🌟"]];
+const rotina={
+ balance:12,earned:12,child:"Sofia",avatar:"🦊",
+ profiles:[{name:"Sofia",avatar:"🦊"},{name:"Tomás",avatar:"🐢"}],
+ missions:[
+  {id:1,name:"Escovar os dentes",cat:"Higiene",icon:"🪥",freq:"Diária",stars:2,done:false},
+  {id:2,name:"Lavar as mãos antes de comer",cat:"Higiene",icon:"🧼",freq:"Diária",stars:2,done:false},
+  {id:3,name:"Fazer a cama",cat:"Organização",icon:"🛏️",freq:"Diária",stars:3,done:false},
+  {id:4,name:"Arrumar os brinquedos",cat:"Organização",icon:"🧸",freq:"Diária",stars:3,done:false},
+  {id:5,name:"Preparar a mochila",cat:"Organização",icon:"🎒",freq:"Diária",stars:3,done:false},
+  {id:6,name:"Ler durante 15 minutos",cat:"Aprendizagem",icon:"📖",freq:"Diária",stars:5,done:false},
+  {id:7,name:"Fazer os trabalhos de casa",cat:"Aprendizagem",icon:"✏️",freq:"Diária",stars:5,done:false},
+  {id:8,name:"Ajudar a pôr a mesa",cat:"Responsabilidade",icon:"🍽️",freq:"Diária",stars:4,done:false},
+  {id:9,name:"Brincar ao ar livre",cat:"Bem-estar",icon:"🌳",freq:"Diária",stars:4,done:false}
+ ],
+ rewards:[
+  {id:1,name:"Escolher o filme da família",icon:"🎬",cost:20},
+  {id:2,name:"Escolher a sobremesa",icon:"🍮",cost:30},
+  {id:3,name:"Passeio especial",icon:"🚲",cost:80},
+  {id:4,name:"Atividade especial em família",icon:"🎡",cost:100}
+ ],
+ requests:[],nextMission:10,nextReward:5,nextRequest:1
+};
+function levelOf(earned){let cur=LEVELS[0],idx=0;LEVELS.forEach((l,i)=>{if(earned>=l[0]){cur=l;idx=i;}});return{cur,idx,next:LEVELS[idx+1]||null};}
+function missionCard(m){
+ return `<div class="card"><div class="icon">${m.icon}</div><h3>${esc(m.name)}</h3>
+ <div class="meta"><span class="pill">${esc(m.cat)}</span><span class="pill">${esc(m.freq)}</span><span class="pill warn">⭐ ${m.stars}</span>${m.done?'<span class="pill good">✔ Concluída</span>':""}</div>
+ <div class="btnrow"><button class="btn purple small" ${m.done?"disabled":""} onclick="completeMission(${m.id})">${m.done?"✔ Já fiz!":"Concluir missão"}</button></div></div>`;
+}
+function renderRotina(){
+ const {cur,next}=levelOf(rotina.earned);
+ $("#stars-balance").textContent=rotina.balance;
+ $$(".stars-balance-copy").forEach(e=>e.textContent=rotina.balance);
+ $("#level-label").textContent="Nível "+(LEVELS.indexOf(cur)+1)+" — "+cur[1]+" "+cur[2];
+ $("#ola").textContent="Olá, "+rotina.child+"! Hoje tens novas missões à tua espera!";
+ $("#child-name").textContent=rotina.child;$("#avatar").textContent=rotina.avatar;
+ if(next){
+   const span=next[0]-cur[0],prog=Math.min(100,Math.round((rotina.earned-cur[0])/span*100));
+   $("#level-bar").style.width=prog+"%";
+   $("#level-next").textContent="Faltam "+(next[0]-rotina.earned)+" ⭐ ganhas para o nível "+next[1]+" "+next[2]+".";
+ }else{$("#level-bar").style.width="100%";$("#level-next").textContent="Nível máximo alcançado. És uma Estrela Brilhante! 🌟";}
+ const pending=rotina.missions.filter(m=>!m.done),done=rotina.missions.filter(m=>m.done);
+ $("#home-missions").innerHTML=pending.length?"<ul class='tight'>"+pending.slice(0,4).map(m=>"<li>"+m.icon+" "+esc(m.name)+" — ⭐ "+m.stars+"</li>").join("")+"</ul>":"<p>🎉 Todas as missões de hoje estão concluídas!</p>";
+ $("#home-done").innerHTML=done.length?"<ul class='tight'>"+done.map(m=>"<li>✔ "+esc(m.name)+"</li>").join("")+"</ul>":"<p class='lead'>Ainda nenhuma hoje. A primeira estrela está perto!</p>";
+ const afford=rotina.rewards.filter(r=>r.cost<=rotina.balance);
+ $("#home-rewards").innerHTML=afford.length?"<ul class='tight'>"+afford.map(r=>"<li>"+r.icon+" "+esc(r.name)+" — "+r.cost+" ⭐</li>").join("")+"</ul>":"<p class='lead'>Continua a juntar estrelas: a primeira recompensa custa 20 ⭐.</p>";
+ const cats=[...new Set(rotina.missions.map(m=>m.cat))];
+ $("#mission-groups").innerHTML=cats.map(c=>"<h2>"+esc(c)+"</h2><div class='grid'>"+rotina.missions.filter(m=>m.cat===c).map(missionCard).join("")+"</div>").join("");
+ $("#reward-list").innerHTML=rotina.rewards.map(r=>{
+   const can=rotina.balance>=r.cost,waiting=rotina.requests.some(q=>q.rewardId===r.id&&q.status==="pendente");
+   return `<div class="card"><div class="icon">${r.icon}</div><h3>${esc(r.name)}</h3>
+   <p class="stars">${r.cost} ⭐</p>
+   <div class="btnrow"><button class="btn purple small" ${can&&!waiting?"":"disabled"} onclick="requestReward(${r.id})">${waiting?"📨 Pedido enviado":can?"Pedir recompensa":"Faltam "+(r.cost-rotina.balance)+" ⭐"}</button></div></div>`;
+ }).join("");
+ $("#my-requests").innerHTML=rotina.requests.length?"<ul class='tight'>"+rotina.requests.map(q=>"<li>"+esc(q.name)+" — "+({pendente:"⏳ à espera de aprovação dos pais",aprovado:"✔ aprovado! Aproveita 🎉",recusado:"não foi desta vez — as estrelas ficaram contigo 💛"}[q.status])+"</li>").join("")+"</ul>":"<p class='lead'>Ainda sem pedidos.</p>";
+ $("#levels").innerHTML=LEVELS.map((l,i)=>{
+   const unlocked=rotina.earned>=l[0];
+   return `<div class="card" style="${unlocked?"":"opacity:.65"}"><div class="icon">${l[2]}</div><h3>Nível ${i+1}: ${l[1]}</h3><p>${unlocked?"✔ Desbloqueado":"A partir de "+l[0]+" ⭐ ganhas"}</p></div>`;
+ }).join("");
+ const days=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+ const todayIdx=(new Date().getDay()+6)%7;
+ $("#week").innerHTML=days.map((d,i)=>{
+   const mark=i<todayIdx?"⭐":i===todayIdx?(done.length?"🌟":"○"):"·";
+   const label=i===todayIdx?"hoje: "+done.length+" missões":i<todayIdx?"dia com conquistas":"a caminho";
+   return `<div class="day"><b>${d}</b><div class="dot">${mark}</div><small>${label}</small></div>`;
+ }).join("");
+ $("#week-summary").innerHTML="<p>✔ Missões concluídas hoje: <strong>"+done.length+"</strong><br>⭐ Estrelas ganhas no total: <strong>"+rotina.earned+"</strong><br>⭐ Saldo para recompensas: <strong>"+rotina.balance+"</strong></p><p class='lead'>Dias sem missões não tiram estrelas nem fazem perder níveis.</p>";
+ const byCat={};done.forEach(m=>byCat[m.cat]=(byCat[m.cat]||0)+1);
+ $("#week-cats").innerHTML=Object.keys(byCat).length?"<ul class='tight'>"+Object.entries(byCat).map(([c,n])=>"<li>"+esc(c)+": "+n+" missão(ões)</li>").join("")+"</ul>":"<p class='lead'>Conclui a primeira missão para veres aqui as tuas categorias.</p>";
+ renderParent();
+}
+function completeMission(id){
+ const m=rotina.missions.find(x=>x.id===id);
+ if(!m||m.done){toast("Esta missão já estava concluída ✔");return;}
+ m.done=true;rotina.balance+=m.stars;rotina.earned+=m.stars;
+ $("#luma-msg").textContent="“Muito bem, "+rotina.child+"! +"+m.stars+" ⭐. Pequenos hábitos, grandes conquistas!”";
+ renderRotina();toast("Missão concluída: +"+m.stars+" ⭐");
+}
+function requestReward(id){
+ const r=rotina.rewards.find(x=>x.id===id);
+ if(rotina.balance<r.cost){toast("Ainda não tens estrelas suficientes.");return;}
+ if(rotina.requests.some(q=>q.rewardId===id&&q.status==="pendente")){toast("Este pedido já está à espera dos pais 📨");return;}
+ rotina.requests.unshift({id:rotina.nextRequest++,rewardId:id,name:r.name,cost:r.cost,status:"pendente"});
+ renderRotina();toast("Pedido enviado aos pais 📨 As estrelas só são gastas se aprovarem.");
+}
+function renderParent(){
+ const pend=rotina.requests.filter(q=>q.status==="pendente");
+ $("#parent-requests").innerHTML=pend.length?pend.map(q=>`<div class="card" style="margin-bottom:12px"><h3>${esc(q.name)}</h3>
+   <p>Custo: <strong>${q.cost} ⭐</strong> · Saldo atual: <strong>${rotina.balance} ⭐</strong></p>
+   <div class="btnrow"><button class="btn purple small" onclick="decideRequest(${q.id},true)">✔ Aprovar e gastar ${q.cost} ⭐</button>
+   <button class="btn ghost small" onclick="decideRequest(${q.id},false)">Recusar (sem gastar estrelas)</button></div></div>`).join("")
+  :'<div class="empty">Sem pedidos à espera.</div>';
+ $("#profiles").innerHTML=rotina.profiles.map((p,i)=>`<p>${p.avatar} <strong>${esc(p.name)}</strong> ${p.name===rotina.child?'<span class="pill good">ativo</span>':`<button class="btn ghost small" onclick="switchProfile(${i})">Usar este perfil</button>`}</p>`).join("");
+ const done=rotina.missions.filter(m=>m.done).length;
+ $("#parent-evolution").innerHTML="<p>⭐ Saldo: <strong>"+rotina.balance+"</strong> · ⭐ Ganhas no total: <strong>"+rotina.earned+"</strong><br>✔ Missões concluídas hoje: <strong>"+done+" de "+rotina.missions.length+"</strong><br>🏅 Nível: <strong>"+levelOf(rotina.earned).cur[1]+"</strong></p>";
+}
+function decideRequest(id,approve){
+ const q=rotina.requests.find(x=>x.id===id);if(!q||q.status!=="pendente")return;
+ if(approve){
+   if(rotina.balance<q.cost){toast("Saldo insuficiente neste momento.");return;}
+   rotina.balance-=q.cost;q.status="aprovado";toast("Recompensa aprovada 🎉 Foram gastas "+q.cost+" ⭐.");
+ }else{q.status="recusado";toast("Pedido recusado. As estrelas ficaram com a criança 💛");}
+ renderRotina();
+}
+function unlock(e){
+ e.preventDefault();
+ if($("#pin").value==="1234"){$("#pin-gate").classList.add("hidden");$("#parent-panel").classList.remove("hidden");$("#pin-msg").textContent="";renderParent();toast("Área dos pais desbloqueada (demonstração).");}
+ else{$("#pin-msg").textContent="PIN incorreto. Neste MVP, o PIN demonstrativo é 1234.";}
+ return false;
+}
+function lock(){$("#pin").value="";$("#pin-gate").classList.remove("hidden");$("#parent-panel").classList.add("hidden");toast("Área dos pais bloqueada 🔒");}
+function addMission(e){
+ e.preventDefault();
+ const name=$("#m-name").value.trim();if(!name)return false;
+ rotina.missions.push({id:rotina.nextMission++,name,cat:$("#m-cat").value,icon:"✨",freq:$("#m-freq").value,stars:Math.max(1,Number($("#m-stars").value)||1),done:false});
+ e.target.reset();$("#m-stars").value=3;renderRotina();toast("Missão criada e já aparece na lista da criança ✨");
+ return false;
+}
+function addReward(e){
+ e.preventDefault();
+ const name=$("#r-name").value.trim();if(!name)return false;
+ rotina.rewards.push({id:rotina.nextReward++,name,icon:"🎁",cost:Math.max(1,Number($("#r-cost").value)||1)});
+ e.target.reset();$("#r-cost").value=25;renderRotina();toast("Recompensa criada 🎁");
+ return false;
+}
+function addProfile(e){
+ e.preventDefault();
+ const name=$("#p-name").value.trim();if(!name)return false;
+ const avatars=["🦊","🐢","🐰","🦁","🐼","🦉"];
+ rotina.profiles.push({name,avatar:avatars[rotina.profiles.length%avatars.length]});
+ e.target.reset();renderRotina();toast("Perfil de "+name+" adicionado (exemplo).");
+ return false;
+}
+function switchProfile(i){
+ rotina.child=rotina.profiles[i].name;rotina.avatar=rotina.profiles[i].avatar;
+ renderRotina();toast("Perfil ativo: "+rotina.child+" "+rotina.avatar+" (demonstração; na versão real cada perfil tem o seu progresso).");
+}
+
+/* Arranque */
+refreshCaca();renderExploreAll();initGen();renderRotina();
+</script>
+</body>
+</html>
